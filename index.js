@@ -2767,7 +2767,8 @@ async function listDirectoryChildren(env, path) {
     const children = [];
     
     // 构建前缀
-    const prefix = normalizedPath === '/' ? '' : `${normalizedPath}/`;
+    // 对于根目录，使用'/'作为前缀来列出所有根目录下的文件和目录
+    const prefix = normalizedPath === '/' ? '/' : `${normalizedPath}/`;
     
     // 列出所有匹配前缀的键
     const listResult = await env.WEBDAV_STORAGE.list({
@@ -2783,7 +2784,9 @@ async function listDirectoryChildren(env, path) {
       
       let dirName;
       if (normalizedPath === '/') {
-        dirName = key.name.slice(0, -4);
+        // 从 '/xxx_dir' 提取 'xxx'
+        // key.name 格式为 '/dirname_dir'，需要移除开头的 '/' 和末尾的 '_dir'
+        dirName = key.name.slice(1, -4);
       } else {
         const relativePath = key.name.substring(prefix.length);
         const lastUnderscoreIndex = relativePath.lastIndexOf('_');
@@ -2832,9 +2835,10 @@ async function listDirectoryChildren(env, path) {
         const potentialDirMark = `${key.name}_dir`;
         const isDirectory = listResult.keys.some(k => k.name === potentialDirMark);
         
-        if (!isDirectory && !key.name.includes('/') && key.name.trim() !== '' && key.name !== '_dir') {
+        // key.name 格式为 '/filename'，需要检查它是否是根目录下的文件
+        if (!isDirectory && !key.name.includes('/', 1) && key.name.trim() !== '' && key.name !== '/_dir') {
           isFile = true;
-          fileName = key.name;
+          fileName = key.name.substring(1); // 移除开头的 '/'
           fileKeyName = key.name;
         }
       } else {

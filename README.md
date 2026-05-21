@@ -33,26 +33,50 @@ cd cloudflare-webdav
 npm install -g wrangler
 ```
 
-### 3. 配置 KV 命名空间
+### 3. 登录 Cloudflare
+
+首先进行身份验证：
+
+```bash
+wrangler login
+```
+
+验证登录状态：
+
+```bash
+wrangler whoami
+```
+
+### 4. 创建 KV 命名空间
 
 创建一个 KV 命名空间用于存储文件和元数据：
 
 ```bash
-wrangler kv:namespace create WEBDAV_STORAGE
+wrangler kv namespace create WEBDAV_STORAGE
 ```
 
-### 4. 配置项目
+### 5. 配置项目
 
-编辑 `wrangler.toml` 文件，填入你的 Cloudflare 账号信息和 KV 命名空间 ID。
+编辑 `wrangler.toml` 文件，将上一步创建的 KV 命名空间 ID 填入对应位置。
 
-### 5. 设置认证信息
+### 6. 设置认证密钥
 
-编辑 `wrangler.toml` 文件，设置WEBDAV_USERNAME 和 WEBDAV_PASSWORD 用户名和密码。
-
-### 6. 部署项目
+使用 wrangler secret 命令安全地设置 WebDAV 用户名和密码：
 
 ```bash
-wrangler publish
+wrangler secret put WEBDAV_USERNAME
+```
+按提示输入用户名后，继续设置密码：
+
+```bash
+wrangler secret put WEBDAV_PASSWORD
+```
+按提示输入密码。
+
+### 7. 部署项目
+
+```bash
+wrangler deploy
 ```
 
 ## 客户端配置
